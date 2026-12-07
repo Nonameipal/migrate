@@ -1,0 +1,27 @@
+services:
+  migrate:
+    build: .
+    image: migrate-database:latest
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      - REPORT_PATH=/app/out/migration-report.txt
+      - SOURCE_DIR=${SOURCE_DIR:+/app/data}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./out:/app/out
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    networks:
+      - activeone_default
+
+networks:
+  activeone_default:
+    external: true
